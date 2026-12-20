@@ -18,7 +18,7 @@ runs:
     - id: count-files
       run: |
          COUNT=$(wc -l < result.txt)
-         echo "::set-output name=filesCount::$(echo $COUNT)"
+         echo "filesCount=$COUNT" >> "$GITHUB_OUTPUT"
       shell: bash
-    - run: echo "I found ${{ steps.count-files.outputs.filesNo}} dangerous files"
+    - run: echo "I found ${{ steps.count-files.outputs.filesCount }} dangerous files"
       shell: bash
