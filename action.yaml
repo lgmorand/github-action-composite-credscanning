@@ -12,12 +12,12 @@ outputs:
 runs:
   using: "composite"
   steps: 
-    - run: grep "password" . -R > ../result.txt
+    - run: grep "password" . -R > "$GITHUB_WORKSPACE/result.txt" || true
       shell: bash
       working-directory: ${{ inputs.folderToScan }}
     - id: count-files
       run: |
-         COUNT=$(wc -l < result.txt)
+         COUNT=$(wc -l < "$GITHUB_WORKSPACE/result.txt")
          echo "filesCount=$COUNT" >> "$GITHUB_OUTPUT"
       shell: bash
     - run: echo "I found ${{ steps.count-files.outputs.filesCount }} dangerous files"
