@@ -22,7 +22,7 @@ jobs:
           folderToScan: "${{ github.event.inputs.folder }}"
           
       - run: |
-            if [ ${{ env.COUNT }} > 0 ]
+            if [ "${{ env.COUNT }}" -gt 0 ]
             then
                echo "::error::Certains fichiers contiennent des mots de passe en dur"
                exit 1
