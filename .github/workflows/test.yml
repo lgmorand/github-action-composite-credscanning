@@ -7,26 +7,22 @@ on:
         required: true 
         default: "src"
 jobs:
-
   test:
     runs-on: ubuntu-latest
 
     steps:
-            # Checks-out your repository under $GITHUB_WORKSPACE, so your job can access it
+      # Checks-out your repository under $GITHUB_WORKSPACE, so your job can access it
       - uses: actions/checkout@v7
 
-
       - id: myCompositeAction
-        uses: lgmorand/github-action-composite-credscanning@main
+        uses: ./
         with:
-          folderToScan: "${{ github.event.inputs.folder }}"
-          
+          folderToScan: ${{ inputs.folder }}
+
       - run: |
-            if [ "${{ env.COUNT }}" -gt 0 ]
-            then
-               echo "::error::Certains fichiers contiennent des mots de passe en dur"
-               exit 1
-            fi
+          if [ "$COUNT" -gt 0 ]; then
+            echo "::error::Some files contain the string password"
+            exit 1
+          fi
         env:
           COUNT: ${{ steps.myCompositeAction.outputs.scanned-files }}
-     

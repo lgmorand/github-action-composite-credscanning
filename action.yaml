@@ -1,24 +1,26 @@
 name: 'Credentials scanning'
 description: 'Scan source code to find if credentials have been hardcoded'
+branding:
+  icon: 'lock'
+  color: 'orange'
 inputs:
   folderToScan:  # path
     description: 'The folder where to scan files'
-    required: true
-    default: '/src'
+    required: false
+    default: 'src'
 outputs:
   scanned-files: 
-    description: "Number of files scanned"
+    description: "Number of matching files"
     value: ${{ steps.count-files.outputs.filesCount }}
 runs:
   using: "composite"
   steps: 
-    - run: grep "password" . -R > "$GITHUB_WORKSPACE/result.txt" || true
+    - id: count-files
       shell: bash
       working-directory: ${{ inputs.folderToScan }}
-    - id: count-files
       run: |
-         COUNT=$(wc -l < "$GITHUB_WORKSPACE/result.txt")
-         echo "filesCount=$COUNT" >> "$GITHUB_OUTPUT"
-      shell: bash
-    - run: echo "I found ${{ steps.count-files.outputs.filesCount }} dangerous files"
-      shell: bash
+        COUNT=$(
+          { grep -rlZ -- 'password' . || [ "$?" -eq 1 ]; } |
+            tr -cd '\000' | wc -c
+        )
+        printf 'filesCount=%d\n' "$COUNT" >> "$GITHUB_OUTPUT"
